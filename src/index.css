@@ -1,0 +1,617 @@
+/* ================================
+   THEME VARIABLES (dark by default)
+   -------------------------------
+   Define CSS custom properties (variables) for both
+   dark and light themes. Components use these variables
+   so the theme can be switched by toggling the
+   `data-theme="light"` attribute on the root element.
+   ================================ */
+:root {
+  /* Core colors used across the app (dark theme defaults) */
+  --bg: #0f1115; /* dark background */
+  --text: #e5e7eb; /* primary text color */
+  --muted: #9aa4b2; /* secondary / muted text */
+  --error: #ef4444; /* error / negative color */
+
+  /* Card & UI surface colors */
+  --card: #3c3e44; /* card background */
+  --card-text: #ffffff; /* text inside cards */
+  --border: #2a2d34; /* neutral border color */
+  --shadow: rgba(0, 0, 0, 0.35); /* global shadow color */
+
+  /* Accent color for primary actions */
+  --accent: #1ba94c; /* main accent (green) */
+  --accent-contrast: #ffffff; /* text color used on accent backgrounds */
+}
+
+/* Light theme overrides:
+     When [data-theme='light'] is present on the root,
+     these variables replace the dark defaults. */
+[data-theme='light'] {
+  --bg: #ffffff;
+  --text: #1c1c1c;
+  --muted: #6b7280;
+  --error: #c0392b;
+  --card: #f3f4f6;
+  --card-text: #1f2937;
+  --border: #e5e7eb;
+  --shadow: rgba(0, 0, 0, 0.12);
+  --accent: #1ba94c;
+  --accent-contrast: #ffffff;
+}
+
+/* ================================
+       BASE STYLES
+       -------------------------------
+       Basic resets and global typography / layout.
+       Use CSS variables above to ensure theme consistency.
+       ================================ */
+* {
+  box-sizing: border-box; /* predictable sizing model */
+}
+
+body {
+  margin: 0;
+  background: var(--bg); /* theme-aware background */
+  color: var(--text); /* theme-aware text color */
+  font-family: system-ui, -apple-system, 'Segoe UI', Roboto, Ubuntu, sans-serif;
+}
+
+.App {
+  max-width: 1400px;
+  margin: 0 auto; /* center the app container */
+}
+
+/* Utility text colors */
+.muted {
+  color: var(--muted);
+}
+.error {
+  color: var(--error);
+}
+
+/* ================================
+       BUTTONS
+       -------------------------------
+       Reusable button styles and variants:
+       .btn (base), .btn-primary, .btn-outline, .btn-back
+       ================================ */
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 10px 18px;
+  border-radius: 999px; /* pill shape */
+  border: 1px solid transparent;
+  font-weight: 600;
+  cursor: pointer;
+  transition: transform 0.08s, box-shadow 0.15s, background 0.15s;
+  box-shadow: 0 6px 14px var(--shadow); /* subtle elevation */
+}
+.btn:active {
+  transform: translateY(1px); /* tactile press */
+}
+
+/* Primary button: filled accent */
+.btn-primary {
+  background: var(--accent);
+  color: var(--accent-contrast);
+}
+.btn-primary:hover {
+  /* Invert effect on hover for emphasis */
+  background: transparent;
+  color: var(--accent);
+  border-color: var(--accent);
+}
+
+/* Outline / back variants: transparent with border */
+.btn-outline,
+.btn-back {
+  background: transparent;
+  color: var(--text);
+  border-color: var(--border);
+}
+.btn-outline:hover,
+.btn-back:hover {
+  border-color: var(--accent);
+  color: var(--accent);
+}
+
+/* Theme toggle button (fixed at top-right) */
+.theme-toggle {
+  position: fixed;
+  top: 12px;
+  right: 12px;
+  width: 42px;
+  height: 42px;
+  border-radius: 50%;
+  border: 1px solid var(--border);
+  background: var(--bg);
+  color: var(--text);
+  box-shadow: 0 6px 14px var(--shadow);
+  cursor: pointer;
+  display: grid;
+  place-items: center;
+  font-size: 18px;
+  z-index: 50; /* sit above most content */
+}
+
+/* ================================
+       HOME VIEW
+       -------------------------------
+       Centered hero area with logo animation and image.
+       ================================ */
+.home {
+  text-align: center;
+  margin: 60px auto;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+}
+.logo {
+  width: 300px;
+  max-width: 90%;
+  margin-bottom: 20px;
+  animation: float 3s ease-in-out infinite; /* gentle floating */
+}
+@keyframes float {
+  0% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(-8px);
+  }
+  100% {
+    transform: translateY(0);
+  }
+}
+.img-home {
+  width: 500px;
+  max-width: 90%;
+  padding: 20px;
+  filter: drop-shadow(0 4px 12px rgba(0, 0, 0, 0.3)); /* image elevation */
+}
+
+/* ================================
+       LIST WRAPPER (header + filters)
+       -------------------------------
+       Layout for the characters screen header and controls.
+       ================================ */
+.characters {
+  margin: 50px auto;
+  max-width: 1200px;
+  padding: 0 40px;
+}
+.header-row,
+.footer-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+.characters h1 {
+  margin: 0 0 12px;
+}
+
+/* Controls (search input + selects) */
+.controls {
+  display: grid;
+  grid-template-columns: 1fr 180px 160px; /* search | status | sort */
+  gap: 12px;
+  margin: 16px 0 24px;
+}
+.control {
+  padding: 10px 12px;
+  border-radius: 10px;
+  border: 1px solid var(--border);
+  background: var(--bg);
+  color: var(--text);
+}
+
+/* ================================
+       GRID OF CARDS
+       -------------------------------
+       Responsive grid for character cards.
+       ================================ */
+.container-characters {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+  gap: 24px;
+  width: 100%;
+  margin: 0 auto 60px;
+  padding: 0 20px;
+}
+
+/* Card base styles */
+.character-container {
+  display: flex;
+  background: var(--card); /* theme-aware surface */
+  color: var(--card-text);
+  border-radius: 14px;
+  overflow: hidden;
+  box-shadow: 0 8px 24px var(--shadow);
+  transition: transform 0.15s, box-shadow 0.15s;
+}
+.character-container:hover {
+  transform: translateY(-2px); /* hover lift */
+  box-shadow: 0 12px 28px var(--shadow);
+}
+
+/* Image column inside card */
+.character-container > div:first-child {
+  width: 120px;
+  flex: 0 0 120px;
+  height: 100%;
+}
+.character-container img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  border-radius: 14px 0 0 14px; /* rounded on left side */
+}
+
+/* Content column */
+.character-container > div:last-child {
+  flex: 1;
+  padding: 14px 16px;
+  text-align: left;
+}
+.character-container h3 {
+  margin: 0 0 6px;
+}
+.character-container h6 {
+  margin: 0 0 12px;
+  display: flex;
+  align-items: center;
+  font-size: 16px;
+}
+.character-container p {
+  font-size: 17px;
+  margin: 5px 0;
+}
+
+/* Badge (status pill) */
+.badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 12px;
+  padding: 4px 10px;
+  border-radius: 999px; /* pill */
+  background: color-mix(
+    in oklab,
+    var(--bg) 80%,
+    #000
+  ); /* subtle surface blend */
+  border: 1px solid var(--border);
+  color: var(--text);
+}
+.dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  display: inline-block;
+}
+/* status color indicators */
+.dot.alive {
+  background: rgb(85, 204, 68); /* green for alive */
+}
+.dot.dead {
+  background: rgb(214, 61, 46); /* red for dead */
+}
+
+/* Actions area (Load more, Back to top) */
+.actions {
+  display: flex;
+  gap: 12px;
+  justify-content: center;
+  align-items: center;
+  margin: 12px 0 40px;
+}
+
+/* ================================
+       RESPONSIVENESS
+       -------------------------------
+       Adjust layout for smaller screens.
+       ================================ */
+@media (max-width: 768px) {
+  .controls {
+    grid-template-columns: 1fr; /* stack controls vertically */
+  }
+  .characters {
+    padding: 0 20px;
+  }
+  .container-characters {
+    padding: 0 12px;
+    gap: 16px;
+  }
+  .character-container > div:first-child {
+    width: 100px;
+    flex-basis: 100px;
+  }
+}
+
+/* ================================
+       GAME VIEW
+       -------------------------------
+       Styles for the guessing game UI: portrait,
+       hints, inputs and feedback animations.
+       ================================ */
+.game {
+  margin: 24px 0 40px;
+  display: grid;
+  gap: 16px;
+}
+.game-top {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+}
+.game-top .stat {
+  background: var(--card);
+  color: var(--card-text);
+  padding: 8px 12px;
+  border-radius: 999px;
+  border: 1px solid var(--border);
+}
+
+.game-portrait {
+  display: grid;
+  place-items: center;
+}
+.game-portrait img {
+  width: 220px;
+  height: 220px;
+  border-radius: 999px; /* circular portrait */
+  object-fit: cover;
+  box-shadow: 0 8px 24px var(--shadow);
+}
+.blurred {
+  filter: blur(10px) grayscale(0.4); /* used to hide image until guessed */
+}
+
+.game-hints ul {
+  margin: 8px 0;
+  padding-left: 18px;
+}
+.game-input {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+/* Repeated block intentionally kept to avoid layout regressions
+     (kept same as above so styles are consistent). */
+
+/* Shake animation for wrong guesses */
+.game-input.shake {
+  animation: shake 0.35s ease;
+}
+@keyframes shake {
+  0%,
+  100% {
+    transform: translateX(0);
+  }
+  20% {
+    transform: translateX(-6px);
+  }
+  40% {
+    transform: translateX(6px);
+  }
+  60% {
+    transform: translateX(-5px);
+  }
+  80% {
+    transform: translateX(5px);
+  }
+}
+
+/* Feedback container reserve to avoid layout jumps */
+.guess-feedback {
+  min-height: 28px; /* reserve vertical space for messages */
+  display: flex;
+  align-items: center;
+}
+
+/* Small pop bubble shown for wrong attempts */
+.fail-pop {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  background: color-mix(in oklab, var(--bg) 80%, #000);
+  border: 1px solid var(--border);
+  color: var(--error);
+  padding: 6px 12px;
+  border-radius: 999px;
+  font-weight: 600;
+  animation: popIn 0.5s ease;
+  box-shadow: 0 8px 18px var(--shadow);
+}
+
+@keyframes popIn {
+  0% {
+    transform: scale(0.8) translateY(4px);
+    opacity: 0;
+  }
+  60% {
+    transform: scale(1.06) translateY(0);
+    opacity: 1;
+  }
+  100% {
+    transform: scale(1);
+  }
+}
+
+/* Small inline preview pill used in hints or previews */
+.preview-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 12px;
+  padding: 4px 10px;
+  border-radius: 999px;
+  background: color-mix(in oklab, var(--bg) 80%, #000);
+  border: 1px solid var(--border);
+  color: var(--accent);
+}
+
+/* =========================================================
+     CELEBRATION OVERLAY
+     -------------------------------
+     Fullscreen overlay shown on success (confetti / gif).
+     Uses animations to pop in the content.
+     ========================================================= */
+.celebrate-overlay {
+  position: fixed;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.9); /* dark overlay */
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  z-index: 9999; /* very high to cover everything */
+  text-align: center;
+  animation: fadeOverlay 0.4s ease;
+}
+
+.celebrate-gif {
+  width: 320px;
+  max-width: 90%;
+  border-radius: 10px;
+  margin-bottom: 20px;
+  box-shadow: 0 0 20px rgba(0, 0, 0, 0.5);
+  animation: popCelebrate 0.9s ease both;
+}
+
+.celebrate-message {
+  color: var(--text);
+  animation: popCelebrate 0.8s ease;
+}
+
+.celebrate-message h2 {
+  font-size: 2rem;
+  margin-bottom: 8px;
+}
+
+.celebrate-message p {
+  font-size: 1.2rem;
+  margin-bottom: 20px;
+}
+
+.celebrate-message .btn {
+  font-size: 1rem;
+  padding: 10px 22px;
+  border-radius: 999px;
+  box-shadow: 0 4px 12px var(--shadow);
+  transition: transform 0.15s ease, box-shadow 0.15s ease;
+}
+.celebrate-message .btn:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 6px 16px var(--shadow);
+}
+
+/* fallback big emoji / icon if no GIF available */
+.celebrate-fallback {
+  font-size: 64px;
+  margin-bottom: 20px;
+  animation: popCelebrate 0.9s ease both;
+}
+
+/* ===================== ANIMATIONS ===================== */
+/* Fade in overlay */
+@keyframes fadeOverlay {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+/* Pop animation used for celebration elements */
+@keyframes popCelebrate {
+  0% {
+    transform: scale(0.7);
+    opacity: 0;
+  }
+  40% {
+    transform: scale(1.15);
+    opacity: 1;
+  }
+  100% {
+    transform: scale(1);
+    opacity: 1;
+  }
+}
+
+/* ===== Master Key modal (dialog) =====
+     Reusable centered modal with subtle pop animation.
+     Useful for secure input or confirmations. */
+.mk-overlay {
+  position: fixed;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.65);
+  display: grid;
+  place-items: center;
+  z-index: 2000;
+  animation: mkFade 0.15s ease;
+}
+
+.mk-dialog {
+  width: min(94vw, 420px);
+  background: var(--bg);
+  color: var(--text);
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  box-shadow: 0 20px 60px var(--shadow);
+  padding: 18px;
+  animation: mkPop 0.18s ease;
+}
+
+.mk-dialog h3 {
+  margin: 0 0 6px;
+}
+.mk-hint {
+  margin: 0 0 12px;
+  color: var(--muted);
+  font-size: 14px;
+}
+
+.mk-input {
+  width: 100%;
+  margin-bottom: 8px;
+}
+
+.mk-error {
+  color: var(--error);
+  font-size: 14px;
+  margin-bottom: 8px;
+}
+
+.mk-actions {
+  display: flex;
+  gap: 8px;
+  justify-content: flex-end;
+}
+
+/* Modal animations */
+@keyframes mkFade {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+@keyframes mkPop {
+  from {
+    transform: translateY(4px) scale(0.98);
+    opacity: 0.96;
+  }
+  to {
+    transform: translateY(0) scale(1);
+    opacity: 1;
+  }
+}

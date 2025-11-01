@@ -1,0 +1,52 @@
+/* Main app container */
+#root {
+  max-width: 1280px; /* limit content width */
+  margin: 0 auto; /* center horizontally */
+  padding: 2rem; /* space around content */
+  text-align: center;
+}
+
+/* Logo styles */
+.logo {
+  height: 6em;
+  padding: 1.5em;
+  will-change: filter; /* optimize hover animation */
+  transition: filter 300ms; /* smooth glow effect */
+}
+
+/* Hover glow for main logo */
+.logo:hover {
+  filter: drop-shadow(0 0 2em #646cffaa);
+}
+
+/* Hover glow for React logo */
+.logo.react:hover {
+  filter: drop-shadow(0 0 2em #61dafbaa);
+}
+
+/* Logo rotation animation */
+@keyframes logo-spin {
+  from {
+    transform: rotate(0deg);
+  }
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+/* Spin animation only when user allows motion */
+@media (prefers-reduced-motion: no-preference) {
+  a:nth-of-type(2) .logo {
+    animation: logo-spin infinite 20s linear;
+  }
+}
+
+/* Card layout */
+.card {
+  padding: 2em;
+}
+
+/* Docs link text */
+.read-the-docs {
+  color: #888;
+}
