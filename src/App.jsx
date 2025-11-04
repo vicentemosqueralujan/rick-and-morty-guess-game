@@ -244,7 +244,10 @@ export default function App() {
               {/* Switch to list view (learn more about characters) */}
               <button
                 className="btn btn-outline"
-                onClick={() => setView('list')}
+                onClick={() => {
+                  if (!characters) fetchCharacters();
+                  setView('list');
+                }}
               >
                 Learn / Explore
               </button>
